@@ -1,3 +1,4 @@
+YAML
 name: Build Android APK
 on:
   workflow_dispatch:
@@ -20,16 +21,22 @@ jobs:
           gradle-version: '8.5'
       - name: Build Debug APK
         run: |
-          MAIN_JAVA=$(find . -name "MainActivity.java" | grep "src/main/java" | head -n 1)
-          if [ -z "$MAIN_JAVA" ]; then
-            echo "HATA: android_apk klasoru bulunamadi!"
-            ls -la
-            exit 1
+          if [ ! -d "android_apk" ]; then
+            mkdir -p android_apk/app/src/main/java/com/ogimidas/hissebot
+            mkdir -p android_apk/app/src/main/res/mipmap-mdpi android_apk/app/src/main/res/mipmap-xxxhdpi
+            mkdir -p android_apk/app/src/main/python/static
+            cp build.gradle settings.gradle android_apk/
+            cp "build (1).gradle" android_apk/app/build.gradle
+            cp AndroidManifest.xml android_apk/app/src/main/
+            cp MainActivity.java android_apk/app/src/main/java/com/ogimidas/hissebot/
+            cp ic_launcher.png android_apk/app/src/main/res/mipmap-mdpi/ic_launcher.png
+            cp "ic_launcher (5).png" android_apk/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            cp *.py config_default.json bot_verileri.json android_apk/app/src/main/python/
+            cp index.html manifest.json app_icon.png app_icon.svg android_apk/app/src/main/python/static/
           fi
-          APK_ROOT=$(echo "$MAIN_JAVA" | sed 's|/app/src/main/java/.*||')
-          cd "$APK_ROOT"
+          cd android_apk
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: OgiMidasHisseBot-APK
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: android_apk/app/build/outputs/apk/debug/*.apk
