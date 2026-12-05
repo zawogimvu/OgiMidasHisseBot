@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Derin Mavi Arka Plan Gradyanı -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a192f"/>
+      <stop offset="45%" stop-color="#0f294a"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+
+    <!-- Dış İnce Metalik Mavi Çerçeve -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+
+    <!-- OMB Harf Gradyanı (Parlak Buz Mavisi) -->
+    <linearGradient id="ombGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="75%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+
+    <!-- Mavi Aksan Çizgisi -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="50%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <!-- Üst Cam Parlaması -->
+    <linearGradient id="glossGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="glow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0ea5e9" flood-opacity="0.50"/>
+    </filter>
+  </defs>
+
+  <!-- Ana Yuvarlatılmış Kare Gövde -->
+  <rect x="24" y="24" width="976" height="976" rx="216" ry="216" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="18"/>
+
+  <!-- İnce İç Çerçeve -->
+  <rect x="52" y="52" width="920" height="920" rx="192" ry="192" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="4"/>
+
+  <!-- Üst Cam Yansıması -->
+  <path d="M 240 34 H 784 A 206 206 0 0 1 990 240 V 420 C 720 340, 300 340, 34 420 V 240 A 206 206 0 0 1 240 34 Z" fill="url(#glossGrad)"/>
+
+  <!-- Arka Plan Minimal Borsa Grafik Çizgisi -->
+  <polyline points="140,700 290,620 410,660 560,520 700,565 880,350"
+            fill="none" stroke="url(#goldGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+
+  <!-- Keskin Geometrik OMB Monogramı -->
+  <g filter="url(#glow)">
+    <!-- O -->
+    <path d="M 225 365
+             A 135 135 0 1 0 225 635
+             A 135 135 0 1 0 225 365 Z
+             M 225 425
+             A 75 75 0 1 1 225 575
+             A 75 75 0 1 1 225 425 Z"
+          fill="url(#ombGrad)" fill-rule="evenodd"/>
+
+    <!-- M -->
+    <path d="M 395 630 V 370 H 460 L 535 500 L 610 370 H 675 V 630 H 618 V 468 L 535 605 L 452 468 V 630 Z"
+          fill="url(#ombGrad)"/>
+
+    <!-- B -->
+    <path d="M 718 370 H 842 C 898 370 932 398 932 440 C 932 470 912 492 882 500 C 920 509 942 534 942 568 C 942 608 906 630 846 630 H 718 Z
+             M 776 420 V 478 H 834 C 862 478 874 466 874 449 C 874 431 862 420 834 420 Z
+             M 776 525 V 580 H 840 C 870 580 884 569 884 552 C 884 535 870 525 840 525 Z"
+          fill="url(#ombGrad)" fill-rule="evenodd"/>
+  </g>
+
+  <!-- Mavi Aksan Çizgisi -->
+  <rect x="262" y="690" width="500" height="12" rx="6" fill="url(#goldGrad)"/>
+  <text x="512" y="772" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="52" letter-spacing="10" fill="#bae6fd">HISSE BOT</text>
+</svg>

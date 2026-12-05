@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" sizes="512x512" href="/static/app_icon.svg?v=omb_blue" />
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=omb_blue" />
+<link rel="apple-touch-icon" href="/static/app_icon.svg?v=omb_blue" />
+<link rel="manifest" href="/static/manifest.json?v=omb_blue" />
+<title>OgiMidasHisseBot • VIP Private Terminal</title>
+<style>
+  :root {
+    --bg: #182232;
+    --bg-card: rgba(15, 23, 42, 0.80);
+    --border: rgba(251, 191, 36, 0.28);
+    --border-soft: rgba(148, 163, 184, 0.22);
+    --gold: #fde68a;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #34d399;
+    --red: #fb7185;
+    --sky: #7dd3fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(145deg, #1b2638 0%, #223046 55%, #162030 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    padding: 7px 15px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    background: rgba(15, 23, 42, 0.65); color: #cbd5e1;
+    border: 1px solid var(--border-soft); transition: 0.15s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #0f172a; border-color: #fbbf24;
+  }
+  .top-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid var(--border-soft); background: var(--bg-card);
+  }
+  .pill.on { border-color: rgba(52, 211, 153, 0.5); color: var(--green); }
+  .pill.warn { border-color: rgba(251, 191, 36, 0.5); color: var(--gold); }
+  .btn {
+    border: 1px solid var(--border-soft); background: rgba(30, 41, 59, 0.9);
+    color: var(--text); padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    font-weight: 600; font-size: 12px; transition: 0.15s; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    color: #0f172a; border: none; font-weight: 700;
+  }
+  .btn-green {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #fff; border: none; font-weight: 700;
+  }
+  .btn-red {
+    background: rgba(225, 29, 72, 0.25); color: #fda4af;
+    border: 1px solid rgba(251, 113, 133, 0.45);
+  }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+  .card-title {
+    font-size: 13.5px; font-weight: 700; color: var(--gold); margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  /* Üst Midas Oturum Barı */
+  .midas-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; padding: 8px 14px; margin-bottom: 10px;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(22, 33, 54, 0.88));
+    border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 12px;
+  }
+  .midas-topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .midas-topbar-title { font-size: 12.5px; font-weight: 700; color: var(--gold); letter-spacing: 0.03em; }
+  .midas-topbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .status-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(120, 53, 15, 0.45); color: #fde68a;
+  }
+  .status-pill.ok {
+    border-color: rgba(52, 211, 153, 0.55); background: rgba(6, 78, 59, 0.55); color: #a7f3d0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    text-align: left; padding: 5px 6px; color: #cbd5e1; font-size: 10.5px;
+    text-transform: uppercase; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 5px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+  .mono { font-family: 'Cascadia Code', 'Consolas', monospace; }
+  .up { color: var(--green); font-weight: 700; }
+  .down { color: var(--red); font-weight: 700; }
+  .controls {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 8px;
+    margin-bottom: 10px;
+  }
+  select, input, textarea {
+    background: rgba(15, 23, 42, 0.85); color: var(--text);
+    border: 1px solid var(--border-soft); border-radius: 8px;
+    padding: 7px 10px; font-size: 12.5px; width: 100%;
+  }
+  .grid-3 {
+    display: grid; grid-template-columns: 0.95fr 1.45fr 0.95fr; gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } .controls { grid-template-columns: 1fr 1fr; } }
+  .banner {
+    padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 12px;
+    border: 1px solid var(--border-soft); background: rgba(30, 58, 138, 0.35);
+  }
+  .banner.ok { background: rgba(6, 78, 59, 0.55); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+  .banner.warn { background: rgba(120, 53, 15, 0.5); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+  .banner.err { background: rgba(136, 19, 55, 0.5); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+  /* Ortalanmış Tam Canlı Midas Ekranı */
+  .live-stage {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #0b1220; border: 1px solid rgba(52, 211, 153, 0.28);
+    border-radius: 10px; padding: 6px; min-height: 360px; margin-bottom: 8px;
+    position: relative;
+  }
+  .shot-box {
+    width: 100%; max-height: 460px; object-fit: contain;
+    display: block; margin: 0 auto; border-radius: 6px;
+  }
+  .live-placeholder {
+    color: var(--muted); font-size: 12.5px; text-align: center; padding: 40px 20px;
+  }
+  .log-list { max-height: 120px; overflow-y: auto; font-size: 11px; }
+  .log-item { padding: 3px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.14); }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .agent-badge {
+    padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+    background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
+  }
+  .chat-box {
+    height: 410px; overflow-y: auto; padding: 8px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-soft);
+    margin-bottom: 8px;
+  }
+  .chat-msg {
+    padding: 8px 10px; border-radius: 8px; margin-bottom: 7px;
+    background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.16);
+    line-height: 1.4; font-size: 12px;
+  }
+  .chat-msg.user { background: rgba(245, 158, 11, 0.18); border-color: rgba(251, 191, 36, 0.35); }
+  .chat-author { font-weight: 700; color: var(--gold); font-size: 11.5px; margin-bottom: 3px; }
+  .chat-input-row { display: flex; gap: 6px; }
+  .hidden { display: none !important; }
+  .scroll-tbl { max-height: 205px; overflow-y: auto; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+  #toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 9999;
+    background: rgba(15, 23, 42, 0.96); color: var(--gold);
+    border: 1px solid #f59e0b; padding: 10px 14px;
+    border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+
+  /* GİRİŞ / KAYIT / ÖDEME KAPISI */
+  .auth-overlay {
+    position: fixed; inset: 0; z-index: 5000;
+    background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    overflow-y: auto;
+  }
+  .auth-card {
+    width: 100%; max-width: 500px; background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(251, 191, 36, 0.38); border-radius: 16px;
+    padding: 22px 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+  .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .iban-box {
+    background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .iban-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12.5px; }
+  .iban-num { font-family: 'Cascadia Code', monospace; font-size: 13.5px; font-weight: 800; color: #7dd3fc; letter-spacing: 0.04em; }
+  .amount-pill {
+    display: inline-block; padding: 4px 10px; border-radius: 8px;
+    background: rgba(6, 78, 59, 0.65); border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #34d399; font-weight: 800; font-size: 14px;
+  }
+
+
+  .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .plan-card {
+    background: rgba(30, 41, 59, 0.78); border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px; padding: 9px 11px; cursor: pointer; transition: 0.15s;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .plan-card.active {
+    border-color: #fbbf24; background: rgba(245, 158, 11, 0.16);
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
+  }
+  .plan-days { font-weight: 700; font-size: 12.5px; color: #f8fafc; }
+  .plan-price { font-weight: 800; font-size: 13.5px; color: #34d399; }
+
+
+  @media (max-width: 768px) {
+    body { padding: 8px; font-size: 13px; }
+    .topbar { flex-direction: column; align-items: stretch; gap: 8px; }
+    .tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .tab-btn { flex: 0 0 auto; padding: 8px 12px; font-size: 12px; }
+    .top-badges { justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+    .controls, .form-grid, .grid-3 { grid-template-columns: 1fr !important; }
+    .midas-topbar { flex-direction: column; align-items: stretch; }
+    .midas-topbar-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn { min-height: 40px; font-size: 12.5px; }
+    input, select, textarea { font-size: 16px !important; min-height: 40px; }
+    .chat-box { height: 280px; }
+    .live-stage { min-height: 220px; }
+    table { font-size: 11.5px; }
+    .card { padding: 10px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="hidden"></div>
+
+<!-- GİRİŞ / KAYIT / ÖDEME & DEKONT EKRANI -->
+<div id="auth-gate" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-head">
+      <img src="/static/app_icon.svg?v=omb_blue" style="width:46px;height:46px;" alt="OMB" />
+      <div>
+        <div style="font-weight:900;font-size:19px;background:linear-gradient(135deg,#fef08a,#f59e0b,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">OgiMidasHisseBot</div>
+        <div style="font-size:11.5px;color:var(--muted);">VIP Otonom Borsa &amp; Fon Terminali</div>
+      </div>
+    </div>
+
+    <div id="auth-msg" class="banner warn hidden"></div>
+
+    <!-- ADIM 1: GİRİŞ & KAYIT SEKMELERİ -->
+    <div id="auth-step-login">
+      <div class="auth-tabs">
+        <button id="atab-login" class="tab-btn active" onclick="switchAuthTab('login')">Giriş Yap</button>
+        <button id="atab-reg" class="tab-btn" onclick="switchAuthTab('reg')">Kayıt Ol</button>
+      </div>
+
+      <div id="form-login">
+        <div class="field"><label>E-posta Adresi</label><input id="l-email" type="email" placeholder="ornek@mail.com" /></div>
+        <div class="field"><label>Şifre</label><input id="l-pass" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+        <div class="field" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <input id="l-remember" type="checkbox" checked style="width:auto;" />
+          <label for="l-remember" style="margin:0;cursor:pointer;font-size:12px;color:#cbd5e1;">Hesabımı açık tut &amp; e-postamı kaydet</label>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:10px;font-size:13.5px;" onclick="doLogin()">Giriş Yap</button>
+      </div>
+
+      <div id="form-reg" class="hidden">
+        <div class="field"><label>İsim Soyisim</label><input id="r-name" type="text" placeholder="Adınız Soyadınız" /></div>
+        <div class="field"><label>E-posta Adresi</label><input id="r-email" type="email" placeholder="ornek@mail.com" /></div>
+        <div class="field"><label>Cep Telefonu</label><input id="r-phone" type="tel" placeholder="05XX XXX XX XX" /></div>
+        <div class="field"><label>Şifre</label><input id="r-pass" type="password" placeholder="En az 4 karakter" /></div>
+        <button class="btn btn-primary" style="width:100%;padding:10px;font-size:13.5px;" onclick="doRegister()">Kayıt Ol & Ödeme Adımına Geç</button>
+      </div>
+    </div>
+
+    <!-- ADIM 2: 4 PAKET SEÇİMİ + IBAN + OTOMATİK TANIMLAMALI ÖDEME BİLDİR -->
+    <div id="auth-step-payment" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <b style="color:var(--gold);font-size:14px;">Paket Seçin & Ödeme Yapın</b>
+        <span id="pay-badge-amt" class="amount-pill">749 TL</span>
+      </div>
+
+      <div class="plan-grid">
+        <div id="plan-7d" class="plan-card" onclick="selectPlan('7d', 249, '7 Günlük Paket')">
+          <span class="plan-days">7 Günlük</span><span class="plan-price">249 TL</span>
+        </div>
+        <div id="plan-14d" class="plan-card" onclick="selectPlan('14d', 499, '14 Günlük Paket')">
+          <span class="plan-days">14 Günlük</span><span class="plan-price">499 TL</span>
+        </div>
+        <div id="plan-30d" class="plan-card active" onclick="selectPlan('30d', 749, '30 Günlük Paket')">
+          <span class="plan-days">30 Günlük</span><span class="plan-price">749 TL</span>
+        </div>
+        <div id="plan-90d" class="plan-card" onclick="selectPlan('90d', 1999, '90 Günlük Paket')">
+          <span class="plan-days">90 Günlük</span><span class="plan-price">1.999 TL</span>
+        </div>
+      </div>
+
+      <div class="iban-box">
+        <div class="iban-row"><span>Banka:</span><b>Akbank</b></div>
+        <div class="iban-row"><span>Alıcı Ad Soyad:</span><b>Oğulcan Çakır</b></div>
+        <div class="iban-row"><span>Gönderilecek Tutar:</span><b id="iban-amt-txt" style="color:#34d399;">749 TL (30 Günlük Paket)</b></div>
+        <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span id="iban-text" class="iban-num">TR73 0004 6000 5688 8000 6771 60</span>
+          <button class="btn" style="padding:4px 9px;font-size:11px;" onclick="copyIban()">Kopyala</button>
+        </div>
+      </div>
+
+      <button id="btn-open-notify" class="btn btn-green" style="width:100%;padding:9px;margin-bottom:10px;" onclick="document.getElementById('notify-box').classList.remove('hidden')">Ödemeyi Yaptım • Ödeme Bildir</button>
+
+      <div id="notify-box" class="hidden" style="border-top:1px solid var(--border-soft);padding-top:10px;">
+        <div style="font-weight:700;color:var(--gold);margin-bottom:8px;">Ödeme Bildirimi & Dekont Gönder</div>
+        <div class="field"><label>Gönderen Adı Soyadı</label><input id="p-name" type="text" /></div>
+        <div class="field"><label>Gönderen E-posta</label><input id="p-email" type="email" /></div>
+        <div class="field"><label>Seçilen Paket & Tutar</label><input id="p-amt-input" type="text" value="749 TL (30 Günlük Paket)" readonly style="color:#34d399;font-weight:700;" /></div>
+        <div class="field"><label>Dekont (PNG / JPG / PDF)</label><input id="p-file" type="file" accept="image/*,.pdf" /></div>
+        <button class="btn btn-primary" style="width:100%;padding:9px;" onclick="doPaymentNotify()">Dekontu Gönder & Süremi Otomatik Başlat</button>
+      </div>
+
+      <div id="waiting-approval-box" class="hidden"></div>
+      <button class="btn" style="width:100%;margin-top:10px;" onclick="doLogout()">Farklı Hesapla Giriş Yap</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:8px;margin-right:6px;"><img src="/static/app_icon.svg?v=omb_blue" style="width:28px;height:28px;border-radius:6px;" alt="OMB" /><span style="font-weight:900;font-size:16.5px;letter-spacing:0.04em;background:linear-gradient(135deg,#fef08a 0%,#f59e0b 48%,#fde047 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.55));">OgiMidasHisseBot</span></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('term', this)">Terminal</button>
+    <button class="tab-btn" onclick="switchTab('tarama', this)">Borsa &amp; Fon Tarama</button>
+    <button class="tab-btn" onclick="switchTab('ayar', this)">Portföy & Ayarlar</button>
+    <button class="tab-btn" style="border-color:rgba(56,189,248,0.45);color:#7dd3fc;" onclick="switchTab('demo', this)">Demo Test Alış-Satış</button>
+  </div>
+  <div class="top-badges">
+    <span id="badge-scan" class="pill warn hidden">Tarama Çalışıyor...</span>
+    <span id="badge-game" class="pill on" style="cursor:pointer;" onclick="toggleGameMode()">Oyun Modu: Aktif (Düşük CPU)</span>
+    <span id="badge-dns" class="pill on" style="cursor:pointer;" title="DNS & Bağlantı Durumu (Yenilemek için tıklayın)" onclick="refreshDns()">DNS: Kontrol ediliyor...</span>
+    <span id="badge-doctor" class="pill on" style="cursor:pointer;" title="Sistem Doktoru: Arka plan kontrolü & otomatik onarım için tıklayın" onclick="runDoctorRepair()">Doktor: Aktif</span>
+    <span id="badge-sub" class="pill warn">Süre: —</span>
+    <span id="badge-daily-goal" class="pill warn" title="Haftalık ana bakiyenin 2 katı kâr hedefi">Haftalık 2x: ₺0 / ₺0</span>
+    <span id="badge-protected" class="pill on" title="Kârın %50'si burada korunur">Korunan (%50): ₺0,00</span>
+    <span id="badge-cash" class="pill on">Alım Gücü: ₺0.00</span>
+    <button class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="doLogout()">Çıkış</button>
+    <button class="btn btn-red" style="padding:5px 10px;font-size:11.5px;" onclick="shutdownApp()">Programı Kapat</button>
+  </div>
+</div>
+
+<!-- TAB 1: TERMINAL -->
+<div id="tab-term">
+  <!-- EN ÜSTTE ŞIK MİDAS OTURUM KONTROL ÇUBUĞU -->
+  <div class="midas-topbar">
+    <div class="midas-topbar-left">
+      <span class="midas-topbar-title">MİDAS ATLAS MERKEZİ</span>
+      <span id="browser-status" class="status-pill">Oturum kapalı</span>
+    </div>
+    <div class="midas-topbar-btns">
+      <button class="btn btn-primary" onclick="browserAction('start-headless')">Midas'ı Bot İçinde Başlat</button>
+      <button class="btn" onclick="browserAction('screenshot')">Görüntü Yenile</button>
+      <button class="btn" onclick="refreshDns()">DNS Yenile</button>
+      <button id="btn-doctor-repair" class="btn" style="border-color:rgba(56,189,248,0.45);color:#7dd3fc;" onclick="runDoctorRepair()">Sorun Gider & Teyit Et</button>
+      <button class="btn btn-red" onclick="browserAction('stop')">Kapat (Oturumu Koru)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--gold);">OgiMidasHisseBot • CANLI PİYASA TABLOSU</span>
+      <span id="market-time" style="font-size:11px;color:var(--green);font-weight:700;">Güncelleme: —</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Varlık</th><th>Anlık Fiyat</th><th>Değişim (Fark)</th><th>Yön / Oran</th></tr>
+      </thead>
+      <tbody id="market-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="controls">
+    <button id="btn-scan" class="btn btn-primary" onclick="scanNow()">Taramayı Başlat & Uygula</button>
+    <select id="sel-period" onchange="updatePeriod()">
+      <option value="15" selected>Sürekli Anlık (15 sn)</option>
+      <option value="30">Otopilot (30 sn)</option>
+      <option value="60">Her 1 dk</option>
+      <option value="300">Her 5 dk</option>
+    </select>
+    <button id="btn-autopilot" class="btn" onclick="toggleAutopilot()">Otopilotu Başlat</button>
+    <button class="btn" onclick="syncCash()">Midas Bakiyeyi Senkronize Et</button>
+    <button id="btn-game" class="btn btn-green" onclick="toggleGameMode()">Oyun Modu: Açık</button>
+  </div>
+
+  <div id="error-banner" class="banner hidden"></div>
+
+  <div class="grid-3">
+    <!-- SOL KOLON -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>Elimizdeki Hisse &amp; Fonlar</span>
+          <span id="pos-summary" style="font-size:11px;color:var(--sky);font-weight:600;">—</span>
+        </div>
+        <div id="pos-empty" class="hidden" style="color:var(--muted);font-size:12px;">Kayıtlı açık pozisyon yok.</div>
+        <div id="pos-wrap" class="scroll-tbl">
+          <table>
+            <thead><tr><th>Varlık</th><th>Durum</th><th>Adet</th><th>Maliyet</th><th>Güncel</th><th>Komisyon</th><th>K/Z (%)</th><th>Hedef</th><th>Stop</th></tr></thead>
+            <tbody id="pos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Midas Emir Akışı</div>
+        <div id="last-order-banner" class="banner warn">Henüz işlem yok.</div>
+        <div class="scroll-tbl">
+          <table>
+            <thead><tr><th>Saat</th><th>Varlık</th><th>İşlem</th><th>Adet</th><th>Fiyat</th><th>Durum</th></tr></thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORTA KOLON: ORTALANMIŞ TAM CANLI MİDAS İZLEME -->
+    <div class="card">
+      <div class="card-title">
+        <span>Canlı Midas Atlas Ekranı</span>
+        <span style="font-size:11px;color:var(--green);font-weight:600;">
+          <span id="midas-preview-status">Canlı izleme</span> • <span id="scan-progress" style="color:var(--muted);">—</span>
+        </span>
+      </div>
+
+      <div id="midas-order-review" class="hidden banner warn">
+        <span id="midas-pending-order"></span>
+        <div style="margin-top:6px;display:flex;gap:6px;">
+          <button class="btn" onclick="acknowledgeOrder()">Atlas kaydını kontrol ettim</button>
+          <button class="btn btn-red" onclick="clearPending()">Kilidi kaldır</button>
+        </div>
+      </div>
+
+      <div id="midas-easy-login" class="hidden" style="background:rgba(15,23,42,0.92);border:1px solid rgba(52,211,153,0.45);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b style="color:var(--green);font-size:12.5px;">Kolay Midas Bağlantısı (Bot İçi • Ekstra Pencere Açılmaz)</b>
+          <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="midasReloadPage()">Sayfayı Yenile</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;">
+          <input id="midas-phone" type="tel" placeholder="Telefon (5XX XXX XX XX)" />
+          <input id="midas-pass" type="password" placeholder="Midas Parola" onkeydown="if(event.key==='Enter')midasEasyLogin()" />
+          <button id="btn-midas-login" class="btn btn-green" onclick="midasEasyLogin()">Midas'a Giriş Yap</button>
+        </div>
+        <div id="midas-sms-row" class="hidden" style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px;">
+          <input id="midas-sms" type="text" inputmode="numeric" placeholder="SMS Doğrulama Kodu (Geldikten sonra buraya yazın)" onkeydown="if(event.key==='Enter')midasSendSms()" />
+          <button id="btn-midas-sms" class="btn btn-primary" onclick="midasSendSms()">SMS Kodu Onayla</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#cbd5e1;cursor:pointer;">
+            <input id="midas-remember" type="checkbox" checked style="width:auto;" />
+            Bilgilerimi kaydet &amp; hesabımı açık tut
+          </label>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="clearSavedMidasCreds()">Kayıtlı Bilgileri Sil</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="document.getElementById('midas-sms-row').classList.toggle('hidden')">SMS Kutusu</button>
+          </div>
+        </div>
+        <div id="midas-login-hint" style="font-size:11px;color:var(--gold);margin-top:4px;">Telefon ve parolanızı yazıp Giriş Yap'a basın (SMS gerekirse otomatik açılır).</div>
+      </div>
+
+      <div class="live-stage">
+        <img id="midas-shot" class="shot-box hidden" style="cursor:crosshair;" onclick="midasCanvasClick(event)" title="Bot içinde Midas ekranına tıklamak için üzerine basın" alt="Canlı Midas Atlas Ekranı" />
+        <div id="midas-shot-placeholder" class="live-placeholder">
+          Midas otomatik olarak bot içinde hazırlanıyor... Gerekirse üstten <b>Midas'ı Bot İçinde Başlat</b>'a tıklayın.
+        </div>
+      </div>
+      <div id="midas-interact-bar" class="hidden" style="display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap;">
+        <input id="midas-type-input" type="text" style="flex:1;min-width:180px;" placeholder="Manuel ekran yazma (gerekirse tıklayıp yazın)..." onkeydown="if(event.key==='Enter')midasSendType(true)" />
+        <button class="btn" onclick="midasSendType(true)">Yaz & Enter</button>
+        <button class="btn" onclick="midasSendKey('Backspace')">Sil</button>
+        <button class="btn" onclick="midasReloadPage()">Yenile</button>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600;">Adım Adım Bot Hareketleri</div>
+      <div id="browser-logs" class="log-list"></div>
+    </div>
+
+    <!-- SAĞ KOLON: YÖNETİCİ & ANALİST MASASI -->
+    <div class="card">
+      <div class="card-title">Yönetici & Analist Masası</div>
+      <div id="agent-badges" class="badges"></div>
+      <div id="chat-box" class="chat-box"></div>
+      <div class="chat-input-row">
+        <input id="patron-input" type="text" placeholder="Örn: 'THYAO 2 adet al', 'GLDTR al', 'PETKM sat'" onkeydown="if(event.key==='Enter')sendPatron()" />
+        <button class="btn btn-primary" onclick="sendPatron()">Gönder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: BIST TARAMA -->
+<div id="tab-tarama" class="hidden">
+  <div class="card">
+    <div class="card-title">
+      <span>Canlı Borsa &amp; Fon Tarama Sonuçları</span>
+      <button class="btn btn-primary" onclick="scanNow()">Yeniden Tara</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Varlık</th><th>Fiyat (TL)</th><th>Günlük (%)</th><th>RSI(14)</th><th>EMA9/21</th><th>Bütçe</th><th>Miktar</th><th>Stop-Loss</th><th>Puan</th></tr>
+        </thead>
+        <tbody id="scan-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: PORTFÖY & AYARLAR (MANUEL TASLAK BURAYA TAŞINDI) -->
+<div id="tab-ayar" class="hidden">
+  <div class="form-grid">
+    <div class="card">
+      <div class="card-title">Risk & Otomasyon Ayarları</div>
+      <div class="field"><label>Maks. İşlem (TL)</label><input id="inp-max" type="number" step="50" /></div>
+      <div class="field"><label>Tek Varlık Maks. Pay (%)</label><input id="inp-max-share" type="number" min="10" max="100" step="5" /></div>
+      <div class="field"><label>Min. Güvenli Teknik Puan</label><input id="inp-min-score" type="number" min="40" max="95" step="5" /></div>
+      <div class="field"><label>Stop-Loss (%)</label><input id="inp-sl" type="number" step="0.5" /></div>
+      <div class="field"><label>Baz Kâr Tahmin Marjı (%)</label><input id="inp-tp" type="number" step="0.5" /></div>
+      <div class="field"><label>Haftalık Hedef Çarpanı (2 = 2x)</label><input id="inp-daily-tl" type="number" step="0.5" min="1" /></div>
+      <div class="field"><label>Kâr Koruma Oranı (%)</label><input id="inp-protect-pct" type="number" min="0" max="90" step="5" /></div>
+      <div class="field"><label>İşlem Komisyonu (% Tek Yön)</label><input id="inp-comm" type="number" min="0" max="2" step="0.05" /></div>
+      <div class="field"><label><input id="inp-trail" type="checkbox" style="width:auto;margin-right:6px;" /> İz Süren Stop Aktif</label></div>
+      <div class="field"><label><input id="inp-auto-order" type="checkbox" style="width:auto;margin-right:6px;" /> Midas'ta Otomatik Emri Gönder</label></div>
+      <button class="btn btn-primary" onclick="saveRisk()">Risk Ayarlarını Kaydet</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Nakit & Manuel Pozisyon</div>
+      <div class="field"><label>Kullanılabilir Nakit (TL)</label><input id="inp-cash" type="number" step="50" /></div>
+      <button class="btn" style="margin-bottom:14px;" onclick="saveCash()">Nakit Güncelle</button>
+      <div class="field"><label>Hisse / Fon Kodu (Örn: THYAO, GLDTR)</label><input id="inp-pos-code" type="text" /></div>
+      <div class="field"><label>Miktar (Silmek için 0 girin)</label><input id="inp-pos-lot" type="number" step="any" /></div>
+      <div class="field"><label>Ort. Maliyet (TL)</label><input id="inp-pos-cost" type="number" step="0.01" /></div>
+      <button class="btn btn-primary" onclick="savePosition()">Hisse / Fon Ekle / Güncelle</button>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="card">
+      <div class="card-title">Manuel Atlas Emir Taslağı (Gelişmiş)</div>
+      <form id="midas-draft" onsubmit="prepareOrder(event)">
+        <div class="field"><label>Hisse / Fon Kodu</label><input name="sembol" placeholder="Örn: THYAO, GMSTR" required maxlength="15" /></div>
+        <div class="field"><label>Emir Yönü</label><select name="karar"><option value="AL">Al</option><option value="SAT">Sat</option></select></div>
+        <div class="field"><label>Adet</label><input name="lot" placeholder="Adet" inputmode="numeric" required /></div>
+        <div class="field"><label>Limit Fiyatı (TL)</label><input name="fiyat" placeholder="Limit fiyatı" inputmode="decimal" required /></div>
+        <button type="submit" class="btn btn-primary">Atlas’ta Taslak Aç</button>
+      </form>
+      <div id="tracked-orders" style="white-space:pre-line;margin-top:10px;font-size:11.5px;color:var(--muted);"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Taranacak Hisse &amp; Fonlar (İzleme Listesi)</div>
+      <textarea id="inp-watchlist" rows="6" style="margin-bottom:8px;"></textarea>
+      <button class="btn btn-primary" onclick="saveWatchlist()">İzleme Listesini Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: DEMO TERMINAL (ANA TERMINALLE BIREBIR) -->
+<div id="tab-demo" class="hidden">
+  <div class="midas-topbar" style="border-color:rgba(56,189,248,0.45);">
+    <div class="midas-topbar-left">
+      <span class="midas-topbar-title" style="color:#7dd3fc;">DEMO TERMINAL • SANAL MİDAS ATLAS</span>
+      <span id="demo-cash-badge" class="status-pill ok">Demo Alım Gücü: ₺10.000,00</span><span id="demo-protected-badge" class="pill on">Korunan (%50): ₺0,00</span><span id="demo-goal-badge" class="pill warn">Haftalık 2x: ₺0 / ₺0</span>
+      <span id="demo-scan-progress" style="font-size:11px;color:var(--muted);">Otopilot kapalı</span>
+    </div>
+    <div class="midas-topbar-btns">
+      <input id="demo-reset-amt" type="number" value="10000" step="500" style="width:105px;padding:5px 8px;" />
+      <button class="btn btn-red" onclick="resetDemoAccount()">Demo Bakiye Sıfırla</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btn-demo-scan" class="btn btn-primary" onclick="demoScanNow()">Taramayı Başlat &amp; Uygula</button>
+    <select id="sel-demo-period" onchange="demoUpdatePeriod()">
+      <option value="15" selected>Sürekli Anlık (15 sn)</option>
+      <option value="30">Otopilot (30 sn)</option>
+      <option value="60">Her 1 dk</option>
+      <option value="300">Her 5 dk</option>
+    </select>
+    <button id="btn-demo-autopilot" class="btn" onclick="toggleDemoAutopilot()">Demo Otopilotu Başlat</button>
+    <button class="btn" onclick="loadDemoState()">Demo Durumu Yenile</button>
+    <button class="btn btn-green" onclick="demoSimulateTick()">Seans Hareketi Simüle Et</button>
+  </div>
+
+  <div id="demo-error-banner" class="banner hidden"></div>
+
+  <div class="grid-3">
+    <!-- SOL KOLON: DEMO HISSELER & EMIR AKISI -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>Demo Elimizdeki Hisse &amp; Fonlar</span>
+          <span id="demo-pos-summary" style="font-size:11px;color:var(--sky);font-weight:600;">0 Varlık</span>
+        </div>
+        <div id="demo-pos-empty" style="color:var(--muted);font-size:12px;">Kayıtlı demo pozisyon yok.</div>
+        <div id="demo-pos-wrap" class="scroll-tbl hidden">
+          <table>
+            <thead><tr><th>Varlık</th><th>Durum</th><th>Adet</th><th>Maliyet</th><th>Güncel</th><th>Komisyon</th><th>K/Z (%)</th><th>Hedef</th><th>Stop</th></tr></thead>
+            <tbody id="demo-pos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Demo Midas Emir Akışı</div>
+        <div id="demo-last-order-banner" class="banner warn">Henüz demo işlem yok.</div>
+        <div class="scroll-tbl">
+          <table>
+            <thead><tr><th>Saat</th><th>Varlık</th><th>İşlem</th><th>Adet</th><th>Fiyat</th><th>Durum</th></tr></thead>
+            <tbody id="demo-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORTA KOLON: SANAL MIDAS ATLAS SIMULATORU & TARAMA -->
+    <div class="card">
+      <div class="card-title">
+        <span>Sanal Midas Atlas Emir &amp; Tarama Ekranı</span>
+        <span style="font-size:11px;color:var(--green);font-weight:600;">Gerçek Hesaptan İzole</span>
+      </div>
+
+      <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+        <div style="display:grid;grid-template-columns:1fr 0.8fr 0.7fr 0.9fr;gap:6px;margin-bottom:6px;">
+          <div>
+            <label style="font-size:10.5px;color:var(--muted);">Hisse</label>
+            <input id="demo-sembol" type="text" value="THYAO" style="text-transform:uppercase;" />
+          </div>
+          <div>
+            <label style="font-size:10.5px;color:var(--muted);">Yön</label>
+            <select id="demo-karar"><option value="AL">AL</option><option value="SAT">SAT</option></select>
+          </div>
+          <div>
+            <label style="font-size:10.5px;color:var(--muted);">Adet</label>
+            <input id="demo-lot" type="number" value="5" min="1" step="1" />
+          </div>
+          <div>
+            <label style="font-size:10.5px;color:var(--muted);">Fiyat (TL)</label>
+            <input id="demo-fiyat" type="number" step="0.01" placeholder="Otomatik" />
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" onclick="fetchDemoPrice()">Canlı Fiyat Getir</button>
+          <button class="btn btn-green" onclick="submitDemoOrder()">Demo Emir Ver</button>
+          <button class="btn btn-primary" onclick="runDemoAnalyze()">6 Ajan Demo Analiz</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600;">Demo Borsa &amp; Fon Tarama Özeti</div>
+      <div class="scroll-tbl" style="max-height:175px;margin-bottom:8px;">
+        <table>
+          <thead><tr><th>Varlık</th><th>Fiyat</th><th>Günlük</th><th>RSI</th><th>Bütçe</th><th>Miktar</th><th>Puan</th></tr></thead>
+          <tbody id="demo-scan-tbody"><tr><td colspan="7" style="color:var(--muted);">Demo tarama henüz çalıştırılmadı.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600;">Demo Adım Adım Bot Hareketleri</div>
+      <div id="demo-browser-logs" class="log-list"></div>
+    </div>
+
+    <!-- SAĞ KOLON: DEMO YÖNETİCİ & ANALİST MASASI -->
+    <div class="card">
+      <div class="card-title">Demo Yönetici &amp; Analist Masası</div>
+      <div id="demo-agent-badges" class="badges"></div>
+      <div id="demo-chat-box" class="chat-box"></div>
+      <div class="chat-input-row">
+        <input id="demo-patron-input" type="text" placeholder="Örn: 'THYAO 2 adet al', 'GLDTR al', 'Otopilotu başlat'" onkeydown="if(event.key==='Enter')sendDemoPatron()" />
+        <button class="btn btn-primary" onclick="sendDemoPatron()">Gönder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentState = null;
+let settingsLoaded = false;
+let pollTimer = null;
+let lastFrame = "0";
+let previewUrl = "";
+let previewTimer;
+let lastChatSig = '';
+let toastTimer = null;
+
+function showToast(msg) {
+  if (!msg) return;
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+}
+
+function fmtMsg(txt) {
+  return String(txt || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br/>');
+}
+
+function switchTab(name, btn) {
+  ['term', 'tarama', 'ayar', 'demo'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (name === 'demo') loadDemoState();
+}
+
+function fmtNum(val, dec) {
+  if (val === null || val === undefined) return '—';
+  return Number(val).toLocaleString('tr-TR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function renderMarket(p, cash, kaynak, sonTeyit, bloke) {
+  document.getElementById('market-time').textContent = 'Güncelleme: ' + (p.guncelleme || '—');
+  const kTag = kaynak ? ` (${kaynak}${sonTeyit ? ' ' + sonTeyit : ''})` : '';
+  const bTag = bloke > 0 ? ` • Bloke: ₺${fmtNum(bloke, 2)}` : '';
+  document.getElementById('badge-cash').textContent = 'Alım Gücü: ₺' + fmtNum(cash, 2) + bTag + kTag;
+  const rows = [
+    ['USD / TRY (Dolar)', p.dolar, 4, '₺'],
+    ['EUR / TRY (Euro)', p.euro, 4, '₺'],
+    ['Gram Altın', p.altin_gr, 2, '₺'],
+    ['Gram Gümüş', p.gumus_gr, 2, '₺'],
+    ['BIST 100 Endeks', p.bist100, 2, '']
+  ];
+  document.getElementById('market-tbody').innerHTML = rows.map(([ad, item, dec, birim]) => {
+    item = item || {};
+    const f = item.fiyat;
+    const deg = Number(item.degisim || 0);
+    const fark = Number(item.fark || 0);
+    const cls = deg >= 0 ? 'up' : 'down';
+    const ikon = deg >= 0 ? '▲' : '▼';
+    return `<tr>
+      <td style="font-weight:700;">${ad}</td>
+      <td class="mono" style="color:var(--sky);font-weight:700;">${f ? birim + fmtNum(f, dec) : '—'}</td>
+      <td class="mono ${cls}">${fark >= 0 ? '+' : ''}${fark.toFixed(4)}</td>
+      <td class="mono ${cls}">${ikon} %${deg >= 0 ? '+' : ''}${deg.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderState(s) {
+  currentState = s;
+  renderMarket(s.piyasa || {}, s.portfoy?.aktif_trade_bakiyesi_tl ?? s.portfoy?.nakit_tl ?? 0, s.portfoy?.bakiye_kaynak || '', s.portfoy?.bakiye_son_teyit || '', s.portfoy?.bloke_tl || 0);
+  const gKar = Number(s.portfoy?.haftalik_gerceklesen_kar_tl || 0);
+  const gHed = Number(s.portfoy?.haftalik_hedef_tl || 1000);
+  const gBorc = Number(s.portfoy?.haftalik_kalan_hedef_tl ?? Math.max(0, gHed - gKar));
+  const bGoal = document.getElementById('badge-daily-goal');
+  bGoal.textContent = `Haftalık 2x: ₺${fmtNum(gKar, 0)} / ₺${fmtNum(gHed, 0)} (Kalan: ₺${fmtNum(gBorc, 0)})`;
+  bGoal.className = 'pill ' + (gBorc <= 0 ? 'on' : 'warn');
+  document.getElementById('badge-protected').textContent = 'Korunan (%50): ₺' + fmtNum(s.portfoy?.korunan_kar_kasasi_tl || 0, 2);
+
+  if (s.doctor) {
+    const bDoc = document.getElementById('badge-doctor');
+    bDoc.textContent = s.doctor.saglikli ? 'Doktor: Sağlıklı (' + (s.doctor.son_kontrol || '—') + ')' : 'Doktor: Onarıyor...';
+    bDoc.className = 'pill ' + (s.doctor.saglikli ? 'on' : 'warn');
+    bDoc.title = s.doctor.durum_ozeti || '';
+    if (s.doctor.dns) {
+      const bDns = document.getElementById('badge-dns');
+      bDns.textContent = 'DNS: ' + (s.doctor.dns.kaynak || 'Hazır');
+      bDns.className = 'pill ' + (s.doctor.dns.ok ? 'on' : 'warn');
+    }
+  }
+  const gm = !!s.oyun_modu;
+  const bGame = document.getElementById('badge-game');
+  bGame.textContent = gm ? 'Oyun Modu: Aktif (Düşük CPU)' : 'Oyun Modu: Normal';
+  bGame.className = 'pill ' + (gm ? 'on' : 'warn');
+  const btnGame = document.getElementById('btn-game');
+  btnGame.textContent = gm ? 'Oyun Modu: Açık' : 'Oyun Modu: Kapalı';
+  btnGame.className = 'btn ' + (gm ? 'btn-green' : '');
+
+  const scanBadge = document.getElementById('badge-scan');
+  const btnScan = document.getElementById('btn-scan');
+  if (s.tarama_suruyor) {
+    scanBadge.classList.remove('hidden');
+    btnScan.disabled = true;
+    btnScan.textContent = 'Taranıyor (Arka Plan)...';
+  } else {
+    scanBadge.classList.add('hidden');
+    btnScan.disabled = false;
+    btnScan.textContent = 'Taramayı Başlat & Uygula';
+  }
+
+  const btnAuto = document.getElementById('btn-autopilot');
+  btnAuto.textContent = s.otopilot_aktif ? 'Otopilotu Durdur' : 'Otopilotu Başlat';
+  btnAuto.className = 'btn ' + (s.otopilot_aktif ? 'btn-red' : '');
+
+  const errB = document.getElementById('error-banner');
+  if (s.son_hata) {
+    errB.textContent = s.son_hata;
+    errB.classList.remove('hidden');
+  } else {
+    errB.classList.add('hidden');
+  }
+
+  const posList = s.portfoy?.pozisyon_listesi || [];
+  const posSum = document.getElementById('pos-summary');
+  if (posList.length === 0) {
+    document.getElementById('pos-empty').classList.remove('hidden');
+    document.getElementById('pos-wrap').classList.add('hidden');
+    posSum.textContent = '0 Varlık';
+  } else {
+    document.getElementById('pos-empty').classList.add('hidden');
+    document.getElementById('pos-wrap').classList.remove('hidden');
+    const totVal = posList.reduce((acc, p) => acc + Number(p.toplam_deger || 0), 0);
+    const totKz = posList.reduce((acc, p) => acc + Number(p.kar_zarar_tl || 0), 0);
+    posSum.innerHTML = `Toplam: ₺${fmtNum(totVal, 2)} (<span class="${totKz >= 0 ? 'up' : 'down'}">${totKz >= 0 ? '+' : ''}₺${fmtNum(totKz, 2)}</span>)`;
+    document.getElementById('pos-tbody').innerHTML = posList.map(p => {
+      const cls = p.kar_zarar_pct >= 0 ? 'up' : 'down';
+      return `<tr>
+        <td><b>${p.sembol}</b>${p.sembol === 'GMSTR' ? ' <span style="color:#38bdf8;font-size:10px;">★FAVORİ</span>' : ''}</td>
+        <td><span style="font-size:10.5px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;">${p.durum || 'Portföyde'}</span></td>
+        <td>${p.lot}</td>
+        <td>${fmtNum(p.maliyet, 2)}</td>
+        <td style="color:var(--sky);">${fmtNum(p.guncel_fiyat, 2)}</td>
+        <td class="mono" style="color:var(--gold);">₺${fmtNum(p.komisyon_tl || 0, 2)}</td>
+        <td class="${cls}">%${p.kar_zarar_pct >= 0 ? '+' : ''}${p.kar_zarar_pct.toFixed(2)}</td>
+        <td class="up">${fmtNum(p.hedef, 2)}</td>
+        <td class="down">${fmtNum(p.stop, 2)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  const gunluk = s.gunluk || [];
+  const lastBanner = document.getElementById('last-order-banner');
+  if (gunluk.length > 0) {
+    const son = gunluk[0];
+    lastBanner.textContent = `${son.Hisse} — ${son['İşlem']} (${son.Adet} adet @ ${son.Fiyat} TL) | ${son.Durum}`;
+    lastBanner.className = 'banner ' + (son.AtlasHata ? 'err' : 'warn');
+    document.getElementById('orders-tbody').innerHTML = gunluk.slice(0, 10).map(g => `<tr>
+      <td>${g.Saat}</td><td><b>${g.Hisse}</b></td><td>${g['İşlem']}</td>
+      <td>${g.Adet}</td><td>${g.Fiyat}</td><td style="font-size:11px;color:var(--muted);">${g.Durum}</td>
+    </tr>`).join('');
+  }
+
+  const br = s.browser || {};
+  const lastRun = s.son_tur ? new Date(s.son_tur * 1000).toLocaleTimeString("tr-TR") : "—";
+  document.getElementById("scan-progress").textContent =
+    (s.tarama_suruyor ? "Taranıyor" : s.otopilot_aktif ? "Otopilot açık" : "Otopilot kapalı") +
+    " • Son tur " + lastRun;
+  const brDiv = document.getElementById('browser-status');
+  const intBar = document.getElementById('midas-interact-bar');
+  const easyBox = document.getElementById('midas-easy-login');
+  if (br.aktif) {
+    const gr = br.giris_yapildi ? 'Oturum Aktif' : 'Giriş Bekleniyor (Aşağıdaki Formdan Giriş Yapın)';
+    brDiv.textContent = `Bot İçi Gizli Mod • ${gr}`;
+    brDiv.className = 'status-pill ' + (br.giris_yapildi ? 'ok' : '');
+    intBar.classList.remove('hidden');
+    easyBox.classList.toggle('hidden', !!br.giris_yapildi);
+  } else {
+    brDiv.textContent = br.has_saved_session
+      ? "Oturum kayıtlı • Bot içinde başlatılıyor..."
+      : "Bot içi Midas için 'Midas'ı Bot İçinde Başlat'a tıklayın";
+    brDiv.className = 'status-pill';
+    intBar.classList.add('hidden');
+    easyBox.classList.add('hidden');
+  }
+
+  document.getElementById("tracked-orders").textContent = (br.tracked || []).map(x => "Emir takibi • " + x).join("\n");
+  document.getElementById("midas-order-review").classList.toggle("hidden", !br.pending_order);
+  const yas = Number(br.pending_age_sn || 0);
+  const yasTxt = yas >= 1 ? ` (${Math.round(yas)} sn)` : "";
+  document.getElementById("midas-pending-order").textContent = br.pending_order
+    ? (br.checking ? "Emir sonucu belirsiz • Yeni emirler beklemede • " : "") + br.pending_order + yasTxt
+    : "";
+
+  document.getElementById('browser-logs').innerHTML = (br.hareket_gunlugu || []).map(h =>
+    `<div class="log-item"><span class="mono" style="color:var(--sky);">${h.saat}</span> ${h.ok ? '✓' : '!'} ${h.adim}</div>`
+  ).join('') || '<span style="color:var(--muted);">Henüz hareket yok.</span>';
+
+  const durumTxt = s.otopilot_aktif ? 'İşlemde' : 'Beklemede';
+  const dotColor = s.otopilot_aktif ? '#059669' : '#d97706';
+  document.getElementById('agent-badges').innerHTML = ['1.Temel', '2.Teknik', '3.Haber', '4.Makro', '5.Risk', '6.Koordinatör']
+    .map(a => `<span class="agent-badge"><span style="color:${dotColor};">●</span> ${a} (${durumTxt})</span>`).join('');
+
+  const chatSig = JSON.stringify({
+    tid: s.son_taslak?.id || '',
+    tlen: (s.son_taslak?.ajan_sohbeti || []).length,
+    ulen: (s.kullanici_sohbeti || []).length,
+    ulast: (s.kullanici_sohbeti || []).slice(-1)[0]?.mesaj || ''
+  });
+  if (chatSig !== lastChatSig) {
+    lastChatSig = chatSig;
+    const chatBox = document.getElementById('chat-box');
+    let chatHtml = '';
+    if (s.son_taslak && s.son_taslak.ajan_sohbeti) {
+      chatHtml += `<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Son Konsey: <b>${s.son_taslak.sembol}</b> (${s.son_taslak.karar}) • ${s.son_taslak.tarih}</div>`;
+      chatHtml += s.son_taslak.ajan_sohbeti.map(m => `
+        <div class="chat-msg">
+          <div class="chat-author">${m.ajan_ad} <span style="color:var(--muted);font-weight:400;">• ${m.saat || ''}</span></div>
+          <div>${fmtMsg(m.mesaj)}</div>
+        </div>`).join('');
+    }
+    if (s.kullanici_sohbeti && s.kullanici_sohbeti.length) {
+      chatHtml += s.kullanici_sohbeti.map(q => `
+        <div class="chat-msg ${q.role === 'user' ? 'user' : ''}">
+          <div class="chat-author">${q.role === 'user' ? 'Yönetici' : (q.ajan_ad || 'Asistan')} <span style="color:var(--muted);font-weight:400;">• ${q.saat || ''}</span></div>
+          <div>${fmtMsg(q.mesaj)}</div>
+        </div>`).join('');
+    }
+    if (!chatHtml) {
+      chatHtml = `<div class="chat-msg"><div class="chat-author">6. Baş Koordinatör</div>Terminal hazır. Taramayı başlatabilir veya aşağıdan doğrudan emir verebilirsiniz.</div>`;
+    }
+    chatBox.innerHTML = chatHtml;
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  document.getElementById('scan-tbody').innerHTML = (s.tarama_sonucu || []).map(r => `<tr>
+    <td><b>${r.Hisse}</b>${r.Favori ? ' <span style="color:#38bdf8;font-size:10px;">★FAVORİ</span>' : ''}</td><td>${r['Fiyat (TL)']}</td>
+    <td class="${Number(r['Günlük (%)']) >= 0 ? 'up' : 'down'}">%${r['Günlük (%)']}</td>
+    <td>${r['RSI(14)']}</td><td>${r['EMA9/21']}</td><td>${r['Bütçeye Uygun']}</td>
+    <td>${r['Alınabilir Lot']}</td><td>${r['%3 Stop-Loss (TL)']}</td><td><b>${r['Teknik Puan']}</b></td>
+  </tr>`).join('') || '<tr><td colspan="9" style="color:var(--muted);">Tarama henüz çalıştırılmadı.</td></tr>';
+
+  if (!settingsLoaded && s.risk) {
+    document.getElementById('inp-max').value = s.risk.max_islem_tl;
+    document.getElementById('inp-max-share').value = s.risk.max_tek_hisse_yuzde ?? 40;
+    document.getElementById('inp-min-score').value = s.risk.min_teknik_puan ?? 65;
+    document.getElementById('inp-sl').value = s.risk.varsayilan_stop_loss_yuzde;
+    document.getElementById('inp-tp').value = s.risk.varsayilan_take_profit_yuzde;
+    document.getElementById('inp-daily-tl').value = s.risk.haftalik_hedef_carpan ?? 2.0;
+    document.getElementById('inp-protect-pct').value = s.risk.kar_koruma_yuzde ?? 50;
+    document.getElementById('inp-comm').value = s.risk.komisyon_yuzde ?? 0.20;
+    document.getElementById('inp-trail').checked = !!s.risk.iz_suren_stop_aktif;
+    document.getElementById('inp-auto-order').checked = s.risk.tam_otomatik_emir !== false;
+    document.getElementById('inp-cash').value = s.portfoy?.nakit_tl || 0;
+    document.getElementById('inp-watchlist').value = (s.izleme_listesi || []).join(', ');
+    settingsLoaded = true;
+  }
+}
+
+
+let authToken = localStorage.getItem('ogi_auth_token') || sessionStorage.getItem('ogi_auth_token') || '';
+const _savedEmail = localStorage.getItem('ogi_saved_email') || '';
+if (_savedEmail && document.getElementById('l-email')) {
+  document.getElementById('l-email').value = _savedEmail;
+}
+let authUser = null;
+let selectedPlanId = '30d';
+function selectPlan(id, price, label) {
+  selectedPlanId = id;
+  document.querySelectorAll('.plan-card').forEach(el => el.classList.remove('active'));
+  document.getElementById('plan-' + id).classList.add('active');
+  const pTxt = Number(price).toLocaleString('tr-TR') + ' TL';
+  document.getElementById('pay-badge-amt').textContent = pTxt;
+  document.getElementById('iban-amt-txt').textContent = `${pTxt} (${label})`;
+  document.getElementById('p-amt-input').value = `${pTxt} (${label})`;
+}
+
+function authHeaders(extra = {}) {
+  const h = Object.assign({}, extra);
+  if (authToken) h['X-Auth-Token'] = authToken;
+  return h;
+}
+
+function showAuthMsg(msg, isOk = false) {
+  const el = document.getElementById('auth-msg');
+  if (!msg) { el.classList.add('hidden'); return; }
+  el.textContent = msg;
+  el.className = 'banner ' + (isOk ? 'ok' : 'warn');
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('atab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('atab-reg').classList.toggle('active', tab === 'reg');
+  document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('form-reg').classList.toggle('hidden', tab !== 'reg');
+  showAuthMsg('');
+}
+
+function copyIban() {
+  navigator.clipboard?.writeText('TR73 0004 6000 5688 8000 6771 60');
+  showToast('IBAN kopyalandı!');
+}
+
+function applyAuthUI(user, expiredMsg) {
+  authUser = user || null;
+  const gate = document.getElementById('auth-gate');
+  const subBadge = document.getElementById('badge-sub');
+  if (!authUser) {
+    gate.classList.remove('hidden');
+    document.getElementById('auth-step-login').classList.remove('hidden');
+    document.getElementById('auth-step-payment').classList.add('hidden');
+    if (expiredMsg) showAuthMsg(expiredMsg, false);
+    return;
+  }
+  if (authUser.access_allowed) {
+    gate.classList.add('hidden');
+    if (authUser.is_unlimited) {
+      subBadge.textContent = 'Yönetici • Sınırsız';
+      subBadge.className = 'pill on';
+    } else {
+      const sec = Number(authUser.remaining_seconds || 0);
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      subBadge.textContent = `Süre: ${d}g ${h}s ${m}dk`;
+      subBadge.className = 'pill ' + (sec < 3600 ? 'warn' : 'on');
+    }
+  } else {
+    gate.classList.remove('hidden');
+    document.getElementById('auth-step-login').classList.add('hidden');
+    document.getElementById('auth-step-payment').classList.remove('hidden');
+    document.getElementById('p-name').value = document.getElementById('p-name').value || authUser.ad_soyad || '';
+    document.getElementById('p-email').value = document.getElementById('p-email').value || authUser.eposta || '';
+    const isWait = authUser.status === 'pending_approval';
+    document.getElementById('waiting-approval-box').classList.toggle('hidden', !isWait);
+    if (authUser.status === 'expired') {
+      showAuthMsg('Kullanım süreniz doldu! Devam etmek için aşağıdan paket seçip ödeme bildirimi yapın.', false);
+    }
+  }
+}
+
+async function checkAuthMe() {
+  try {
+    const r = await fetch('/api/auth/me', { headers: authHeaders() });
+    const d = await r.json();
+    if (!d.authenticated) {
+      if (authToken && d.expired) {
+        authToken = '';
+        localStorage.removeItem('ogi_auth_token');
+        applyAuthUI(null, 'Kullanım süreniz dolduğu için otomatik çıkış yapıldı.');
+      } else {
+        applyAuthUI(null);
+      }
+      return;
+    }
+    applyAuthUI(d.user);
+    if (d.user && d.user.access_allowed) { loadSavedMidasCreds(); fetchState(); }
+  } catch (e) {}
+}
+
+async function doLogin() {
+  const email = document.getElementById('l-email').value;
+  const remember = document.getElementById('l-remember').checked;
+  const r = await fetch('/api/auth/login', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ eposta: email, sifre: document.getElementById('l-pass').value })
+  });
+  const d = await r.json();
+  if (!d.ok) { showAuthMsg(d.msg, false); return; }
+  authToken = d.user.token;
+  if (remember) {
+    localStorage.setItem('ogi_auth_token', authToken);
+    localStorage.setItem('ogi_saved_email', email);
+    sessionStorage.removeItem('ogi_auth_token');
+  } else {
+    sessionStorage.setItem('ogi_auth_token', authToken);
+    localStorage.removeItem('ogi_auth_token');
+    localStorage.removeItem('ogi_saved_email');
+  }
+  showAuthMsg('');
+  applyAuthUI(d.user);
+  fetchState();
+}
+
+async function doRegister() {
+  const r = await fetch('/api/auth/register', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      ad_soyad: document.getElementById('r-name').value,
+      eposta: document.getElementById('r-email').value,
+      telefon: document.getElementById('r-phone').value,
+      sifre: document.getElementById('r-pass').value
+    })
+  });
+  const d = await r.json();
+  if (!d.ok) { showAuthMsg(d.msg, false); return; }
+  authToken = d.user.token;
+  localStorage.setItem('ogi_auth_token', authToken);
+  showAuthMsg(d.msg, true);
+  applyAuthUI(d.user);
+}
+
+async function doPaymentNotify() {
+  const fileInp = document.getElementById('p-file');
+  if (!fileInp.files || !fileInp.files[0]) { showAuthMsg('Lütfen dekont dosyasını seçin.', false); return; }
+  const file = fileInp.files[0];
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const r = await fetch('/api/auth/payment-notify', {
+      method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        gonderen_ad_soyad: document.getElementById('p-name').value,
+        gonderen_eposta: document.getElementById('p-email').value,
+        plan_id: selectedPlanId,
+        dekont_filename: file.name,
+        dekont_base64: reader.result
+      })
+    });
+    const d = await r.json();
+    showAuthMsg(d.msg, d.ok);
+    if (d.user) applyAuthUI(d.user);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function doLogout() {
+  try { await fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() }); } catch(e) {}
+  authToken = '';
+  localStorage.removeItem('ogi_auth_token');
+  sessionStorage.removeItem('ogi_auth_token');
+  applyAuthUI(null, 'Oturum kapatıldı.');
+}
+
+async function fetchState() {
+  if (!authToken || !authUser || !authUser.access_allowed) return;
+  try {
+    const r = await fetch('/api/state', { headers: authHeaders() });
+    if (r.ok) { const st = await r.json(); if (authToken && (!st.auth_user || !st.auth_user.access_allowed)) { applyAuthUI(st.auth_user || null, 'Kullanım süreniz dolduğu için otomatik çıkış yapıldı.'); } else if (st.auth_user) { applyAuthUI(st.auth_user); } renderState(st); }
+  } catch (e) {}
+}
+
+async function shutdownApp() {
+  try { await fetch('/api/shutdown', { method: 'POST', headers: authHeaders() }); } catch (e) {}
+  showToast('Program kapatılıyor...');
+  setTimeout(() => window.close(), 400);
+}
+
+async function scanNow() {
+  await fetch('/api/scan-now', { method: 'POST', headers: authHeaders() });
+  showToast('Tarama arka planda başlatıldı...');
+  fetchState();
+}
+
+async function toggleAutopilot() {
+  const next = !(currentState && currentState.otopilot_aktif);
+  const aralik = Number(document.getElementById('sel-period').value || 30);
+  await fetch('/api/autopilot/toggle', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ aktif: next, aralik_sn: aralik })
+  });
+  showToast(next ? 'Otopilot başlatıldı.' : 'Otopilot durduruldu.');
+  fetchState();
+}
+
+async function updatePeriod() {
+  const aralik = Number(document.getElementById('sel-period').value || 30);
+  await fetch('/api/autopilot/toggle', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ aktif: !!(currentState && currentState.otopilot_aktif), aralik_sn: aralik })
+  });
+}
+
+async function toggleGameMode() {
+  const next = !(currentState && currentState.oyun_modu);
+  await fetch('/api/game-mode/toggle', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ oyun_modu: next })
+  });
+  restartPolling(next ? 4000 : 2000);
+  showToast(next ? 'Oyun Modu açıldı (Düşük CPU).' : 'Oyun Modu kapatıldı.');
+  fetchState();
+}
+
+async function syncCash() {
+  const r = await fetch('/api/sync-cash', { method: 'POST', headers: authHeaders() });
+  const d = await r.json();
+  showToast('Alım gücü teyit edildi: ₺' + fmtNum(d.nakit_tl, 2));
+  fetchState();
+}
+
+async function midasEasyLogin() {
+  const phone = document.getElementById('midas-phone').value.trim();
+  const password = document.getElementById('midas-pass').value;
+  const btn = document.getElementById('btn-midas-login');
+  const hint = document.getElementById('midas-login-hint');
+  if (!phone || !password) { showToast('Telefon ve parola girin.'); return; }
+  btn.disabled = true;
+  btn.textContent = 'Bağlanıyor...';
+  hint.textContent = 'Bot içinde Midas girişi yapılıyor, lütfen bekleyin...';
+  const remember = document.getElementById('midas-remember').checked;
+  try {
+    const r = await fetch('/api/browser/login-credentials', {
+      method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ phone, password, remember })
+    });
+    const d = await r.json();
+    hint.textContent = d.msg || '';
+    hint.style.color = d.ok ? 'var(--green)' : 'var(--red)';
+    showToast(d.msg || 'İşlem tamamlandı.');
+    const smsRow = document.getElementById('midas-sms-row');
+    if (d.stage === 'sms_required') {
+      smsRow.classList.remove('hidden');
+      document.getElementById('midas-sms').focus();
+    } else if (!d.ok) {
+      smsRow.classList.add('hidden');
+    }
+    refreshPreview();
+    fetchState();
+  } catch {
+    showToast('Midas giriş isteği başarısız.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Midas'a Giriş Yap";
+  }
+}
+
+async function midasSendSms() {
+  const code = document.getElementById('midas-sms').value.trim();
+  const btn = document.getElementById('btn-midas-sms');
+  const hint = document.getElementById('midas-login-hint');
+  if (!code) { showToast('SMS kodunu girin.'); return; }
+  btn.disabled = true;
+  btn.textContent = 'Onaylanıyor...';
+  try {
+    const r = await fetch('/api/browser/submit-sms', {
+      method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ code })
+    });
+    const d = await r.json();
+    hint.textContent = d.msg || '';
+    showToast(d.msg || 'SMS kodu gönderildi.');
+    if (d.stage === 'logged_in') {
+      document.getElementById('midas-pass').value = '';
+      document.getElementById('midas-sms').value = '';
+    }
+    refreshPreview();
+    fetchState();
+  } catch {
+    showToast('SMS onay isteği başarısız.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'SMS Kodu Onayla';
+  }
+}
+
+async function refreshDns() {
+  showToast('DNS & Midas bağlantısı kontrol ediliyor...');
+  try {
+    const r = await fetch('/api/doctor/dns-refresh', { method: 'POST', headers: authHeaders() });
+    const d = await r.json();
+    showToast(`DNS: ${d.kaynak} (${d.sure_ms} ms)`);
+    fetchState();
+  } catch {
+    showToast('DNS yenileme başarısız.');
+  }
+}
+
+async function midasCanvasClick(ev) {
+  const img = document.getElementById('midas-shot');
+  const rect = img.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const x = ((ev.clientX - rect.left) / rect.width) * 1366;
+  const y = ((ev.clientY - rect.top) / rect.height) * 840;
+  await fetch('/api/browser/interact', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ action: 'click', x, y })
+  });
+  refreshPreview();
+}
+
+async function midasSendType(submitEnter) {
+  const inp = document.getElementById('midas-type-input');
+  const txt = inp.value;
+  inp.value = '';
+  await fetch('/api/browser/interact', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ action: 'type', text: txt, submit_enter: !!submitEnter })
+  });
+  refreshPreview();
+  fetchState();
+}
+
+async function midasSendKey(k) {
+  await fetch('/api/browser/interact', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ action: 'key', key: k })
+  });
+  refreshPreview();
+}
+
+async function midasReloadPage() {
+  showToast('Midas sayfası yenileniyor...');
+  await fetch('/api/browser/interact', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ action: 'reload' })
+  });
+  refreshPreview();
+  fetchState();
+}
+
+async function runDoctorRepair() {
+  showToast('Sistem Doktoru kontrol ve bakiye teyidi yapıyor...');
+  try {
+    const r = await fetch('/api/doctor/repair', { method: 'POST', headers: authHeaders() });
+    const d = await r.json();
+    const ozet = (d.duzeltmeler && d.duzeltmeler.length) ? d.duzeltmeler[0] : (d.durum_ozeti || 'Kontrol tamamlandı.');
+    showToast(ozet);
+    fetchState();
+  } catch {
+    showToast('Sistem Doktoru yanıt vermedi.');
+  }
+}
+
+async function refreshPreview() {
+  clearTimeout(previewTimer);
+  const shot = document.getElementById('midas-shot');
+  const ph = document.getElementById('midas-shot-placeholder');
+  const status = document.getElementById('midas-preview-status');
+  try {
+    if (document.hidden || !currentState?.browser?.aktif) {
+      shot.classList.add('hidden');
+      ph.classList.remove('hidden');
+      shot.removeAttribute('src');
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = '';
+      lastFrame = '0';
+      status.textContent = 'Beklemede';
+      return;
+    }
+    const response = await fetch('/api/screenshot?after=' + lastFrame + '&token=' + encodeURIComponent(authToken || ''), {
+      cache: 'no-store', signal: AbortSignal.timeout(2500)
+    });
+    if (!response.ok) throw new Error('Önizleme bağlantısı kesildi.');
+    const version = response.headers.get('X-Frame-Version');
+    if (response.status === 200 && version) {
+      const nextUrl = URL.createObjectURL(await response.blob());
+      const nextImage = new Image();
+      nextImage.src = nextUrl;
+      try {
+        await nextImage.decode();
+      } catch (error) {
+        URL.revokeObjectURL(nextUrl);
+        throw error;
+      }
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = nextUrl;
+      shot.src = nextUrl;
+      shot.classList.remove('hidden');
+      ph.classList.add('hidden');
+      lastFrame = version;
+    }
+    const age = Number(response.headers.get('X-Frame-Age-Ms'));
+    status.textContent = !version ? 'Görüntü bekleniyor…'
+      : age < 2500 ? 'Tam Canlı İzleme'
+      : 'Son kare ' + Math.floor(age / 1000) + ' sn önce';
+  } catch {
+    status.textContent = 'Yeniden bağlanıyor…';
+  } finally {
+    previewTimer = setTimeout(refreshPreview, currentState?.oyun_modu ? 800 : 450);
+  }
+}
+
+async function prepareOrder(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/browser/prepare-order", {
+      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    const result = await response.json();
+    showToast(result.msg || result.detail);
+    fetchState();
+  } catch {
+    showToast("Atlas taslağına erişilemedi.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function clearPending() {
+  if (!confirm("Bekleyen emir kilidi kaldırılsın mı? Tarama ve analiz devam edecek.")) return;
+  const response = await fetch('/api/browser/clear-pending', { method: 'POST', headers: authHeaders() });
+  const result = await response.json();
+  showToast(result.msg || result.detail);
+  fetchState();
+}
+
+async function acknowledgeOrder() {
+  if (!confirm("Atlas'ta emri ve gerçekleşen miktarı kontrol ettin mi?")) return;
+  const response = await fetch('/api/browser/acknowledge-order', { method: 'POST', headers: authHeaders() });
+  const result = await response.json();
+  showToast(result.msg || result.detail);
+  fetchState();
+}
+
+refreshPreview();
+
+async function browserAction(action) {
+  showToast('İşlem yapılıyor...');
+  const res = await fetch('/api/browser/' + action, { method: 'POST', headers: authHeaders() });
+  const d = await res.json();
+  if (d.msg) showToast(d.msg);
+  fetchState();
+}
+
+async function sendPatron() {
+  const inp = document.getElementById('patron-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  await fetch('/api/patron-message', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ mesaj: txt })
+  });
+  fetchState();
+}
+
+async function saveRisk() {
+  await fetch('/api/settings/risk', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      max_islem_tl: Number(document.getElementById('inp-max').value),
+      max_tek_hisse_yuzde: Number(document.getElementById('inp-max-share').value || 40),
+      min_teknik_puan: Number(document.getElementById('inp-min-score').value || 65),
+      varsayilan_stop_loss_yuzde: Number(document.getElementById('inp-sl').value),
+      varsayilan_take_profit_yuzde: Number(document.getElementById('inp-tp').value),
+      haftalik_hedef_carpan: Number(document.getElementById('inp-daily-tl').value || 2.0),
+      kar_koruma_yuzde: Number(document.getElementById('inp-protect-pct').value || 50),
+      komisyon_yuzde: Number(document.getElementById('inp-comm').value ?? 0.20),
+      iz_suren_stop_aktif: document.getElementById('inp-trail').checked,
+      tam_otomatik_emir: document.getElementById('inp-auto-order').checked
+    })
+  });
+  showToast('Risk ayarları kaydedildi!');
+  fetchState();
+}
+
+async function saveCash() {
+  await fetch('/api/settings/cash', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ nakit_tl: Number(document.getElementById('inp-cash').value) })
+  });
+  showToast('Nakit güncellendi!');
+  fetchState();
+}
+
+async function savePosition() {
+  await fetch('/api/settings/position', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      kod: document.getElementById('inp-pos-code').value,
+      lot: Number(document.getElementById('inp-pos-lot').value),
+      maliyet: Number(document.getElementById('inp-pos-cost').value)
+    })
+  });
+  showToast('Pozisyon güncellendi!');
+  fetchState();
+}
+
+async function saveWatchlist() {
+  const list = document.getElementById('inp-watchlist').value.split(',').map(s => s.trim()).filter(Boolean);
+  await fetch('/api/settings/watchlist', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ semboller: list })
+  });
+  showToast('İzleme listesi kaydedildi!');
+  fetchState();
+}
+
+function restartPolling(ms) {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(fetchState, ms);
+}
+
+async function loadSavedMidasCreds() {
+  if (!authToken || !authUser || !authUser.access_allowed) return;
+  try {
+    const r = await fetch('/api/browser/saved-creds', { headers: authHeaders() });
+    const d = await r.json();
+    if (d.has_creds) {
+      document.getElementById('midas-phone').value = d.phone || '';
+      document.getElementById('midas-pass').value = d.password || '';
+      document.getElementById('midas-remember').checked = !!d.keep_logged_in;
+    }
+  } catch {}
+}
+
+async function clearSavedMidasCreds() {
+  await fetch('/api/browser/saved-creds', { method: 'DELETE', headers: authHeaders() });
+  document.getElementById('midas-phone').value = '';
+  document.getElementById('midas-pass').value = '';
+  showToast('Kayıtlı Midas giriş bilgileri silindi.');
+}
+
+let lastDemoChatSig = '';
+let demoPollTimer = null;
+
+async function loadDemoState() {
+  if (!authToken || !authUser || !authUser.access_allowed) return;
+  try {
+    const r = await fetch('/api/demo/state', { headers: authHeaders() });
+    if (!r.ok) return;
+    const d = await r.json();
+    document.getElementById('demo-cash-badge').textContent = 'Demo Trade: ₺' + fmtNum(d.aktif_trade_bakiyesi_tl ?? d.nakit_tl, 2);
+    document.getElementById('demo-protected-badge').textContent = 'Korunan (%50): ₺' + fmtNum(d.korunan_kar_kasasi_tl || 0, 2);
+    document.getElementById('demo-goal-badge').textContent = `Haftalık 2x: ₺${fmtNum(d.haftalik_gerceklesen_kar_tl || 0, 0)} / ₺${fmtNum(d.haftalik_hedef_tl || 20000, 0)}`;
+
+    const btnScan = document.getElementById('btn-demo-scan');
+    btnScan.disabled = !!d.tarama_suruyor;
+    btnScan.textContent = d.tarama_suruyor ? 'Demo Taranıyor...' : 'Taramayı Başlat & Uygula';
+
+    const btnAuto = document.getElementById('btn-demo-autopilot');
+    btnAuto.textContent = d.otopilot_aktif ? 'Demo Otopilotu Durdur' : 'Demo Otopilotu Başlat';
+    btnAuto.className = 'btn ' + (d.otopilot_aktif ? 'btn-red' : '');
+
+    const lastRun = d.son_tur ? new Date(d.son_tur * 1000).toLocaleTimeString('tr-TR') : '—';
+    document.getElementById('demo-scan-progress').textContent =
+      (d.tarama_suruyor ? 'Taranıyor' : d.otopilot_aktif ? 'Otopilot açık' : 'Otopilot kapalı') + ' • Son tur ' + lastRun;
+
+    const errB = document.getElementById('demo-error-banner');
+    if (d.son_hata) { errB.textContent = d.son_hata; errB.classList.remove('hidden'); }
+    else { errB.classList.add('hidden'); }
+
+    const pRows = d.pozisyon_listesi || [];
+    const posSum = document.getElementById('demo-pos-summary');
+    if (pRows.length === 0) {
+      document.getElementById('demo-pos-empty').classList.remove('hidden');
+      document.getElementById('demo-pos-wrap').classList.add('hidden');
+      posSum.textContent = '0 Varlık';
+    } else {
+      document.getElementById('demo-pos-empty').classList.add('hidden');
+      document.getElementById('demo-pos-wrap').classList.remove('hidden');
+      const totVal = pRows.reduce((a, p) => a + Number(p.toplam_deger || 0), 0);
+      const totKz = pRows.reduce((a, p) => a + Number(p.kar_zarar_tl || 0), 0);
+      posSum.innerHTML = `Toplam: ₺${fmtNum(totVal, 2)} (<span class="${totKz >= 0 ? 'up' : 'down'}">${totKz >= 0 ? '+' : ''}₺${fmtNum(totKz, 2)}</span>)`;
+      document.getElementById('demo-pos-tbody').innerHTML = pRows.map(p => {
+        const cls = p.kar_zarar_pct >= 0 ? 'up' : 'down';
+        return `<tr>
+          <td><b>${p.sembol}</b>${p.sembol === 'GMSTR' ? ' <span style="color:#38bdf8;font-size:10px;">★FAVORİ</span>' : ''}</td>
+          <td><span style="font-size:10.5px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;">${p.durum}</span></td>
+          <td>${p.lot}</td><td>${fmtNum(p.maliyet, 2)}</td>
+          <td style="color:var(--sky);">${fmtNum(p.guncel_fiyat, 2)}</td>
+          <td class="mono" style="color:var(--gold);">₺${fmtNum(p.komisyon_tl || 0, 2)}</td>
+          <td class="${cls}">%${p.kar_zarar_pct >= 0 ? '+' : ''}${p.kar_zarar_pct.toFixed(2)}</td>
+          <td class="up">${fmtNum(p.hedef, 2)}</td>
+          <td class="down">${fmtNum(p.stop, 2)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    const gunluk = d.gunluk || [];
+    const lastBanner = document.getElementById('demo-last-order-banner');
+    if (gunluk.length > 0) {
+      const son = gunluk[0];
+      lastBanner.textContent = `${son.Hisse} — ${son['İşlem']} (${son.Adet} adet @ ${son.Fiyat} TL) | ${son.Durum}`;
+      document.getElementById('demo-orders-tbody').innerHTML = gunluk.slice(0, 10).map(g => `<tr>
+        <td>${g.Saat}</td><td><b>${g.Hisse}</b></td><td class="${g['İşlem'] === 'AL' ? 'up' : 'down'}">${g['İşlem']}</td>
+        <td>${g.Adet}</td><td>${g.Fiyat}</td><td style="font-size:11px;color:var(--muted);">${g.Durum}</td>
+      </tr>`).join('');
+    } else {
+      lastBanner.textContent = 'Henüz demo işlem yok.';
+      document.getElementById('demo-orders-tbody').innerHTML = '';
+    }
+
+    document.getElementById('demo-scan-tbody').innerHTML = (d.tarama_sonucu || []).slice(0, 10).map(r => `<tr>
+      <td><b>${r.Hisse}</b>${r.Favori ? ' <span style="color:#38bdf8;font-size:10px;">★FAVORİ</span>' : ''}</td><td>${r['Fiyat (TL)']}</td>
+      <td class="${Number(r['Günlük (%)']) >= 0 ? 'up' : 'down'}">%${r['Günlük (%)']}</td>
+      <td>${r['RSI(14)']}</td><td>${r['Bütçeye Uygun']}</td><td>${r['Alınabilir Lot']}</td><td><b>${r['Teknik Puan']}</b></td>
+    </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted);">Demo tarama henüz çalıştırılmadı.</td></tr>';
+
+    document.getElementById('demo-browser-logs').innerHTML = (d.hareket_gunlugu || []).map(h =>
+      `<div class="log-item"><span class="mono" style="color:var(--sky);">${h.saat}</span> ${h.ok ? '✓' : '!'} ${h.adim}</div>`
+    ).join('') || '<span style="color:var(--muted);">Henüz demo hareket yok.</span>';
+
+    const durumTxt = d.otopilot_aktif ? 'İşlemde' : 'Beklemede';
+    const dotColor = d.otopilot_aktif ? '#059669' : '#d97706';
+    document.getElementById('demo-agent-badges').innerHTML = ['1.Temel', '2.Teknik', '3.Haber', '4.Makro', '5.Risk', '6.Koordinatör']
+      .map(a => `<span class="agent-badge"><span style="color:${dotColor};">●</span> ${a} (${durumTxt})</span>`).join('');
+
+    const chatSig = JSON.stringify({
+      tid: d.son_taslak?.id || '',
+      tlen: (d.son_taslak?.ajan_sohbeti || []).length,
+      ulen: (d.kullanici_sohbeti || []).length,
+      ulast: (d.kullanici_sohbeti || []).slice(-1)[0]?.mesaj || ''
+    });
+    if (chatSig !== lastDemoChatSig) {
+      lastDemoChatSig = chatSig;
+      const chatBox = document.getElementById('demo-chat-box');
+      let chatHtml = '';
+      if (d.son_taslak && d.son_taslak.ajan_sohbeti) {
+        chatHtml += `<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Demo Konsey: <b>${d.son_taslak.sembol}</b> (${d.son_taslak.karar}) • ${d.son_taslak.tarih}</div>`;
+        chatHtml += d.son_taslak.ajan_sohbeti.map(m => `
+          <div class="chat-msg">
+            <div class="chat-author">${m.ajan_ad} <span style="color:var(--muted);font-weight:400;">• ${m.saat || ''}</span></div>
+            <div>${fmtMsg(m.mesaj)}</div>
+          </div>`).join('');
+      }
+      if (d.kullanici_sohbeti && d.kullanici_sohbeti.length) {
+        chatHtml += d.kullanici_sohbeti.map(q => `
+          <div class="chat-msg ${q.role === 'user' ? 'user' : ''}">
+            <div class="chat-author">${q.role === 'user' ? 'Yönetici' : (q.ajan_ad || 'Asistan')} <span style="color:var(--muted);font-weight:400;">• ${q.saat || ''}</span></div>
+            <div>${fmtMsg(q.mesaj)}</div>
+          </div>`).join('');
+      }
+      if (!chatHtml) {
+        chatHtml = `<div class="chat-msg"><div class="chat-author">6. Baş Koordinatör (Demo)</div>Demo terminal hazır. Taramayı başlatabilir, otopilotu açabilir veya aşağıdan doğrudan emir verebilirsiniz.</div>`;
+      }
+      chatBox.innerHTML = chatHtml;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  } catch {}
+}
+
+async function demoScanNow() {
+  await fetch('/api/demo/scan-now', { method: 'POST', headers: authHeaders() });
+  showToast('Demo tarama ve otomatik alım/satım başlatıldı...');
+  setTimeout(loadDemoState, 700);
+}
+
+async function toggleDemoAutopilot() {
+  const txt = document.getElementById('btn-demo-autopilot').textContent;
+  const next = !txt.includes('Durdur');
+  const aralik = Number(document.getElementById('sel-demo-period').value || 30);
+  await fetch('/api/demo/autopilot', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ aktif: next, aralik_sn: aralik })
+  });
+  showToast(next ? 'Demo otopilot başlatıldı.' : 'Demo otopilot durduruldu.');
+  loadDemoState();
+}
+
+async function demoUpdatePeriod() {
+  const txt = document.getElementById('btn-demo-autopilot').textContent;
+  const aktif = txt.includes('Durdur');
+  const aralik = Number(document.getElementById('sel-demo-period').value || 30);
+  await fetch('/api/demo/autopilot', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ aktif, aralik_sn: aralik })
+  });
+}
+
+async function fetchDemoPrice() {
+  const sem = document.getElementById('demo-sembol').value.trim().toUpperCase();
+  if (!sem) return;
+  const r = await fetch('/api/demo/price/' + encodeURIComponent(sem), { headers: authHeaders() });
+  const d = await r.json();
+  if (d.ok) {
+    document.getElementById('demo-fiyat').value = d.fiyat;
+    showToast(`${d.sembol} fiyatı getirildi: ₺${fmtNum(d.fiyat, 2)}`);
+  } else {
+    showToast(d.msg || 'Fiyat alınamadı.');
+  }
+}
+
+async function submitDemoOrder() {
+  const sembol = document.getElementById('demo-sembol').value.trim().toUpperCase();
+  const karar = document.getElementById('demo-karar').value;
+  const lot = Number(document.getElementById('demo-lot').value || 0);
+  const fiyatVal = document.getElementById('demo-fiyat').value;
+  const fiyat = fiyatVal ? Number(fiyatVal) : null;
+  const r = await fetch('/api/demo/order', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ sembol, karar, lot, fiyat })
+  });
+  const d = await r.json();
+  showToast(d.msg || 'Demo emir işlendi.');
+  loadDemoState();
+}
+
+async function runDemoAnalyze() {
+  const sembol = document.getElementById('demo-sembol').value.trim().toUpperCase();
+  if (!sembol) return;
+  showToast('Demo 6 ajan konseyi çalıştırılıyor...');
+  await fetch('/api/demo/analyze', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ sembol })
+  });
+  loadDemoState();
+}
+
+function demoRunAnalyzeQuick() { return runDemoAnalyze(); }
+
+async function demoSimulateTick() {
+  const r = await fetch('/api/demo/simulate-tick', { method: 'POST', headers: authHeaders() });
+  const d = await r.json();
+  showToast(d.msg || 'Seans hareketi simüle edildi.');
+  setTimeout(loadDemoState, 700);
+}
+
+async function sendDemoPatron() {
+  const inp = document.getElementById('demo-patron-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  await fetch('/api/demo/patron-message', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ mesaj: txt })
+  });
+  loadDemoState();
+}
+
+async function resetDemoAccount() {
+  const nakit_tl = Number(document.getElementById('demo-reset-amt').value || 10000);
+  const r = await fetch('/api/demo/reset', {
+    method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ nakit_tl })
+  });
+  const d = await r.json();
+  showToast(d.msg || 'Demo hesap sıfırlandı.');
+  loadDemoState();
+}
+
+setInterval(() => {
+  const el = document.getElementById('tab-demo');
+  if (el && !el.classList.contains('hidden')) loadDemoState();
+}, 2500);
+
+loadSavedMidasCreds();
+checkAuthMe();
+setInterval(checkAuthMe, 4000);
+fetchState();
+restartPolling(3000);
+</script>
+</body>
+</html>

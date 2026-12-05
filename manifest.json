@@ -1,0 +1,21 @@
+{
+  "name": "OgiMidasHisseBot",
+  "short_name": "OgiMidasHisseBot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#182232",
+  "theme_color": "#182232",
+  "icons": [
+    {
+      "src": "/static/app_icon.svg?v=omb4k",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/static/app_icon.png?v=omb4k",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "openai_api_key": "",
+  "openai_model": "gpt-4o-mini",
+  "risk_ayarlari": {
+    "max_islem_tl": 100000,
+    "max_tek_hisse_yuzde": 35.0,
+    "min_teknik_puan": 68,
+    "varsayilan_stop_loss_yuzde": 2.0,
+    "varsayilan_take_profit_yuzde": 3.5,
+    "haftalik_hedef_carpan": 2.0,
+    "kar_koruma_yuzde": 50.0,
+    "komisyon_yuzde": 0.2,
+    "iz_suren_stop_aktif": true,
+    "max_pozisyon_yuzde": 35.0,
+    "tam_otomatik_emir": true,
+    "oyun_modu": true
+  },
+  "izleme_listesi": [
+    "THYAO",
+    "ASELS",
+    "TUPRS",
+    "KCHOL",
+    "AKBNK",
+    "BIMAS",
+    "EREGL",
+    "SISE",
+    "GARAN",
+    "YKBNK",
+    "ISCTR",
+    "SAHOL",
+    "PETKM",
+    "TOASO",
+    "FROTO",
+    "TCELL",
+    "TTKOM",
+    "HEKTS",
+    "SASA",
+    "ENKAI",
+    "ARCLK",
+    "KOZAL",
+    "PGSUS",
+    "TAVHL",
+    "VESTL",
+    "EKGYO",
+    "DOHOL",
+    "ODAS",
+    "ALARK",
+    "ASTOR",
+    "GLDTR",
+    "GMSTR",
+    "ZPX30",
+    "ZGOLD",
+    "ZRE20",
+    "APX30"
+  ],
+  "ajanlar": [
+    {
+      "id": 1,
+      "ad": "1. Borsa & Fon Temel Analisti",
+      "rol": "BIST 100 genel eğilimini, sektör/fon akışlarını ve şirket temel gücünü yorumlar.",
+      "talimat": "Sen Borsa İstanbul (BIST) hisse ve yatırım fonu temel analistisin."
+    },
+    {
+      "id": 2,
+      "ad": "2. Teknik Analiz & Tahmin Uzmanı",
+      "rol": "RSI, EMA9/21, MACD, SMA20/50 ve destek/direnç kırılımlarını inceler; kendi fiyat tahminini üretir.",
+      "talimat": "Sen BIST hisse ve fon teknik analiz uzmanısın."
+    },
+    {
+      "id": 3,
+      "ad": "3. Momentum & Risk Katalizör Analisti",
+      "rol": "Hacim iştahını, fiyat momentumunu ve düşüş risklerini tespit edip zararı en düşük seviyede tutar.",
+      "talimat": "Sen piyasa psikolojisi ve risk analistisin."
+    },
+    {
+      "id": 4,
+      "ad": "4. Haftalık 2x Strateji Ajanı",
+      "rol": "Ana bakiyenin 2 katı haftalık kâr hedefine ulaşana kadar en yüksek potansiyelli hisse/fon hamlelerini kurar.",
+      "talimat": "Sen haftalık 2x kâr hedefi strateji uzmanısın."
+    },
+    {
+      "id": 5,
+      "ad": "5. Risk & Kasa Koruma Denetçisi (%2 SL / %50 Koruma)",
+      "rol": "Zararı en düşük seviyede (%2 SL) tutar, çeşitlendirme uygular ve kârın %50'sini koruma kasasına ayırır.",
+      "talimat": "Sen baş risk ve kasa koruma yöneticisisin."
+    },
+    {
+      "id": 6,
+      "ad": "6. Baş Koordinatör (Midas Emir & Tahmin)",
+      "rol": "Ajanların tartışmasını yönetir, haftalık 2x hedef takibini yapar ve Midas emirlerini onaylar.",
+      "talimat": "Sen 6 ajanlı Borsa & Fon konseyinin Baş Koordinatörüsün."
+    }
+  ],
+  "portfoy": {
+    "nakit_tl": 500.0,
+    "pozisyonlar": {},
+    "korunan_kar_kasasi_tl": 0.0,
+    "haftalik_baslangic_bakiye_tl": 500.0,
+    "haftalik_gerceklesen_kar_tl": 0.0,
+    "haftalik_kar_hafta": "2026-W48",
+    "bakiye_son_teyit": "",
+    "bakiye_kaynak": "Yerel"
+  },
+  "emir_taslaklari": [],
+  "midas_islem_gunlugu": []
+}
