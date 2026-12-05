@@ -1,3 +1,4 @@
+YAML
 name: Build Android APK (OgiMidasHisseBot)
 on:
   workflow_dispatch:
@@ -19,9 +20,18 @@ jobs:
         with:
           gradle-version: '8.5'
       - name: Build Debug APK
-        working-directory: android_apk
-        run: gradle assembleDebug --no-daemon
+        run: |
+          MAIN_JAVA=$(find . -name "MainActivity.java" | grep "src/main/java" | head -n 1)
+          if [ -z "$MAIN_JAVA" ]; then
+            echo "HATA: android_apk klasor yapisi bulunamadi! Lutfen ZIP'i klasore cikarip android_apk klasorunu surukleyin."
+            ls -la
+            exit 1
+          fi
+          APK_ROOT=$(echo "$MAIN_JAVA" | sed 's|/app/src/main/java/.*||')
+          echo "Bulunan proje klasoru: $APK_ROOT"
+          cd "$APK_ROOT"
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: OgiMidasHisseBot-APK
-          path: android_apk/app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
